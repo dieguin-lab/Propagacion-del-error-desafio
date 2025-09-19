@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Desafío Propagación del Error</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+    background: #f4f7f8;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    background: #0d6efd;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-weight: bold;
+  }
+  #titulo {
+    background: #6c757d;
+    color: white;
+    padding: 10px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  #botones {
+    margin: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  button {
+    padding: 10px 20px;
+    background: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #084cd9;
+  }
+  #resultado {
+    flex-grow: 1;
+    margin: 15px;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+  }
+  #resultado.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .mensaje {
+    font-size: 18px;
+    margin: 10px 0;
+  }
+  .formula {
+    font-family: monospace;
+    background: #eee;
+    padding: 10px;
+    border-radius: 6px;
+    margin: 10px 0;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  input[type=number] {
+    width: 100px;
+    padding: 5px;
+    margin-top: 5px;
+  }
+  #calcButton {
+    margin-top: 15px;
+    background-color: #0d6efd;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+  }
+  #calcButton:hover {
+    background-color: #084cd9;
+  }
+  .seccion {
+    margin-top: 10px;
+    padding: 10px;
+    background:#f9f9f9;
+    border-radius:6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>ESTUDIANTE: Cordero Bozo Diego Marco</div>
+  <div>CÉDULA DE IDENTIDAD: 10932786 LP</div>
+  <div>SIGLA: COM-254</div>
+</header>
+<div id="titulo">DESAFÍO: RESOLUCIÓN DE PROBLEMAS MEDIANTE EL ANÁLISIS DE PROPAGACIÓN DEL ERROR</div>
+<div id="botones">
+  <button onclick="mostrarProblema(1)">Problema 1</button>
+  <button onclick="mostrarProblema(2)">Problema 2</button>
+  <button onclick="mostrarProblema(3)">Problema 3</button>
+</div>
+<div id="resultado"></div>
+<script>
+  function leyNewtonEnfriamiento(T1, T2, To=98.6, Ts=69, delta_t=1) {
+    const k = -(1/delta_t)*Math.log((T2 - Ts)/(T1 - Ts));
+    const t = -(1/k)*Math.log((T1 - Ts)/(To - Ts));
+    return {k, tiempo_muerte: t};
+  }
+
+  function calcularEdadFosil(f_t_frac, t_half, f_0=1.0) {
+    const k = -Math.log(2) / t_half;
+    const edad = Math.log(f_t_frac / f_0) / k;
+    return {k, edad};
+  }
+
+  const contenido = {
+    1: {
+      mensaje: "Problema 1: Ley de enfriamiento de Newton y tiempo de muerte estimado",
+      enunciado: `<p>Según la ley de Newton, la temperatura T(t) de un objeto en el tiempo t está dada por:</p>
+                  <p><strong>T(t) = Ts + (To - Ts) * e<sup>-kt</sup></strong></p>
+                  <p>Un oficial de policía llega a un cuarto de hotel a las 9:18 pm y encuentra un cuerpo muerto.</p>
+                  <p>Mide la temperatura inmediatamente (79.5°F) y luego una hora después (78.0°F).</p>
+                  <p>Assuma temperatura normal del cuerpo 98.6°F y temperatura ambiente constante 69°F.</p>`,
+      formula: `T(t) = Ts + (To - Ts) * e<sup>-kt</sup>`,
+      datos: `<div class="seccion">
+        Temperatura inicial: 79.5°F<br>
+        Temperatura 1 hora después: 78.0°F<br>
+        Temperatura normal antes de morir: 98.6°F<br>
+        Temperatura ambiente: 69°F<br>
+        Intervalo de tiempo: 1 hora
+      </div>`,
+      texto: `<button id="calcButton1" onclick="calcularProblema1()">Calcular solución</button>
+              <div id="resultado1" class="seccion"></div>`
+    },
+    2: {
+      mensaje: "Problema 2: Edad estimada con decaimiento radioactivo de Carbono-14",
+      enunciado: `<p>El decaimiento radioactivo del Carbono-14 se modela con:</p>
+                  <p><strong>f(t) = f(0) * e<sup>kt</sup></strong>, donde k = -ln(2)/t_half</p>
+                  <p>Una muestra de huellas antiguas muestra que queda el 77.45% del carbono-14 original.</p>
+                  <p>Determina la edad estimada, constante k y redondea al próximo año.</p>`,
+      formula: `f(t) = f(0) * e<sup>kt</sup>  donde  k = -ln(2)/t_half`,
+      datos: `<div class="seccion">
+        Vida media (t_half): 5730 años<br>
+        Fracción medida: 0.7745<br>
+        Cantidad inicial (f(0)): 1.0 (normalizada)
+      </div>`,
+      texto: `<button id="calcButton2" onclick="calcularProblema2()">Calcular solución</button>
+              <div id="resultado2" class="seccion"></div>`
+    },
+    3: {
+      mensaje: "Problema 3: Edad estimada del fósil en Cal Orcko, Bolivia",
+      enunciado: `<p>Problema basado en la desintegración radiactiva para un fósil con vida media y fracción del isótopo medida.</p>
+                  <p>Relación: <strong>f(t) = f(0) * e<sup>kt</sup></strong> con k = -ln(2)/t_half.</p>`,
+      formula: `f(t) = f(0) * e<sup>kt</sup>  donde  k = -ln(2)/t_half`,
+      texto: function(){
+        return `
+          <p>Ingrese datos para calcular la edad estimada:</p>
+          <label for="vidaMedia">Vida media (t_half) en años:</label>
+          <input id="vidaMedia" type="number" value="10000" min="0.1" step="0.1" />
+          <label for="fraccionIsotopo">Fracción del isótopo restante (0 a 1):</label>
+          <input id="fraccionIsotopo" type="number" value="0.25" min="0" max="1" step="0.01" />
+          <button id="calcButton3" onclick="calcularProblema3()">Calcular edad</button>
+          <div id="resultadoCalculo" style="margin-top: 20px; font-weight: bold;"></div>
+        `;
+      }
+    }
+  };
+
+  function calcularProblema1() {
+    const T1 = 79.5, T2 = 78.0, To = 98.6, Ts = 69, delta_t = 1;
+    const res = leyNewtonEnfriamiento(T1, T2, To, Ts, delta_t);
+    const div = document.getElementById("resultado1");
+    div.innerHTML = `Constante k calculada: ${res.k.toFixed(5)} 1/hora<br>
+                     Tiempo estimado desde la muerte: ${res.tiempo_muerte.toFixed(2)} horas<br>
+                     (aproximadamente ${(res.tiempo_muerte*60).toFixed(0)} minutos antes de las 9:18 pm)`;
+  }
+
+  function calcularProblema2() {
+    const t_half = 5730, f_t_frac = 0.7745, f_0 = 1.0;
+    const k = -Math.log(2) / t_half;
+    const edad = Math.log(f_t_frac / f_0) / k;
+    const div = document.getElementById("resultado2");
+    div.innerHTML = `Constante k calculada: ${k.toExponential(6)} 1/año<br>
+                     Edad estimada del fósil: ${Math.round(edad)} años`;
+  }
+
+  function calcularProblema3() {
+    const t_half = parseFloat(document.getElementById("vidaMedia").value);
+    const f_t_frac = parseFloat(document.getElementById("fraccionIsotopo").value);
+    const f_0 = 1.0;
+    if (isNaN(t_half) || t_half <= 0) {
+      alert("Ingrese una vida media válida mayor a 0.");
+      return;
+    }
+    if (isNaN(f_t_frac) || f_t_frac < 0 || f_t_frac > 1) {
+      alert("Ingrese una fracción válida entre 0 y 1.");
+      return;
+    }
+    const k = -Math.log(2) / t_half;
+    const edad = Math.log(f_t_frac / f_0) / k;
+    const div = document.getElementById("resultadoCalculo");
+    div.innerHTML = `Constante k calculada: ${k.toExponential(6)} 1/año<br>
+                     Edad estimada del fósil: ${edad.toFixed(0)} años`;
+  }
+
+  function mostrarProblema(num) {
+    const resultado = document.getElementById("resultado");
+    resultado.classList.remove("visible");
+    setTimeout(() => {
+      const prob = contenido[num];
+      const texto = (typeof prob.texto === 'function') ? prob.texto() : prob.texto;
+      resultado.innerHTML = `<h2>${prob.mensaje}</h2>
+        <div class="enunciado">${prob.enunciado}</div>
+        <div class="formula"><strong>Fórmula:</strong> ${prob.formula}</div>
+        <div class="datos"><strong>Datos del problema:</strong>${prob.datos ? prob.datos : ''}</div>
+        ${texto}`;
+      resultado.classList.add("visible");
+    }, 300);
+  }
+</script>
+</body>
+</html>
+
+
+
